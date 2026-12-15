@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Data\compounds.json" LogicalName="TyreDeg.Core.Data.compounds.json" />
+    <EmbeddedResource Include="Data\tracks.json" LogicalName="TyreDeg.Core.Data.tracks.json" />
+  </ItemGroup>
+
+</Project>

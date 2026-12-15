@@ -1,0 +1,50 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{85D35EB1-5ABB-4B65-81FB-57BA71C65E60}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TyreDeg.Cli", "src\TyreDeg.Cli\TyreDeg.Cli.csproj", "{E45DD44A-E04E-422B-BF40-1F7A36AF41E3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TyreDeg.Core", "src\TyreDeg.Core\TyreDeg.Core.csproj", "{E410D161-7652-4990-8567-80497F49929A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TyreDeg.Web", "src\TyreDeg.Web\TyreDeg.Web.csproj", "{8C1C52E3-B2ED-4695-AE30-AD156CFC4646}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{CFB29E1B-42A5-4986-B4E5-2BD2376EBA4B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TyreDeg.Core.Tests", "tests\TyreDeg.Core.Tests\TyreDeg.Core.Tests.csproj", "{49CCB5BC-60D9-41C6-A523-C5A46AB363D4}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E45DD44A-E04E-422B-BF40-1F7A36AF41E3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E45DD44A-E04E-422B-BF40-1F7A36AF41E3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E45DD44A-E04E-422B-BF40-1F7A36AF41E3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E45DD44A-E04E-422B-BF40-1F7A36AF41E3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E410D161-7652-4990-8567-80497F49929A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E410D161-7652-4990-8567-80497F49929A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E410D161-7652-4990-8567-80497F49929A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E410D161-7652-4990-8567-80497F49929A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8C1C52E3-B2ED-4695-AE30-AD156CFC4646}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8C1C52E3-B2ED-4695-AE30-AD156CFC4646}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8C1C52E3-B2ED-4695-AE30-AD156CFC4646}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8C1C52E3-B2ED-4695-AE30-AD156CFC4646}.Release|Any CPU.Build.0 = Release|Any CPU
+		{49CCB5BC-60D9-41C6-A523-C5A46AB363D4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{49CCB5BC-60D9-41C6-A523-C5A46AB363D4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{49CCB5BC-60D9-41C6-A523-C5A46AB363D4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{49CCB5BC-60D9-41C6-A523-C5A46AB363D4}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{E45DD44A-E04E-422B-BF40-1F7A36AF41E3} = {85D35EB1-5ABB-4B65-81FB-57BA71C65E60}
+		{E410D161-7652-4990-8567-80497F49929A} = {85D35EB1-5ABB-4B65-81FB-57BA71C65E60}
+		{8C1C52E3-B2ED-4695-AE30-AD156CFC4646} = {85D35EB1-5ABB-4B65-81FB-57BA71C65E60}
+		{49CCB5BC-60D9-41C6-A523-C5A46AB363D4} = {CFB29E1B-42A5-4986-B4E5-2BD2376EBA4B}
+	EndGlobalSection
+EndGlobal

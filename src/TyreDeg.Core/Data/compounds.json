@@ -1,0 +1,11 @@
+{
+  "_note": "Model estimates, not official Pirelli data. paceOffset in s/lap vs fresh C1; baseLife in laps at severity 1.0; window = track temperature in degrees C.",
+  "compounds": [
+    { "id": "C1", "paceOffset": 0.00,  "baseLife": 50, "degAtCliff": 1.6, "windowMin": 35, "windowMax": 55, "warmupPenalty": 1.00 },
+    { "id": "C2", "paceOffset": -0.35, "baseLife": 42, "degAtCliff": 1.9, "windowMin": 32, "windowMax": 52, "warmupPenalty": 0.80 },
+    { "id": "C3", "paceOffset": -0.70, "baseLife": 34, "degAtCliff": 2.2, "windowMin": 28, "windowMax": 48, "warmupPenalty": 0.60 },
+    { "id": "C4", "paceOffset": -1.00, "baseLife": 27, "degAtCliff": 2.5, "windowMin": 25, "windowMax": 45, "warmupPenalty": 0.45 },
+    { "id": "C5", "paceOffset": -1.25, "baseLife": 21, "degAtCliff": 2.8, "windowMin": 22, "windowMax": 42, "warmupPenalty": 0.35 },
+    { "id": "C6", "paceOffset": -1.45, "baseLife": 17, "degAtCliff": 3.1, "windowMin": 18, "windowMax": 38, "warmupPenalty": 0.30 }
+  ]
+}
