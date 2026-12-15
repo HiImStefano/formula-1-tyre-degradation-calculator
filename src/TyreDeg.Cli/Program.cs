@@ -194,7 +194,7 @@ internal static class Cli
         Console.WriteLine($"{track.Name} – how the best strategy changes with temperature");
         Console.WriteLine($"{"Temp",6} {"Best race time",14}  {"Baseline plan loses",19}  Best strategy");
         foreach (var r in rows)
-            Console.WriteLine($"{(r.TemperatureOffset >= 0 ? "+" : "")}{r.TemperatureOffset,4:0}°C {FormatRace(r.Best.TotalTime),14}  {(r.BaselineLoss < 0.05 ? "–" : $"{r.BaselineLoss:0.0}s"),19}  {r.Best.Strategy.Describe(track)}");
+            Console.WriteLine($"{r.TemperatureOffset.ToString("+0;-0;0") + "°C",6} {FormatRace(r.Best.TotalTime),14}  {(r.BaselineLoss < 0.05 ? "–" : $"{r.BaselineLoss:0.0}s"),19}  {r.Best.Strategy.Describe(track)}");
     }
 
     // ---- helpers ----

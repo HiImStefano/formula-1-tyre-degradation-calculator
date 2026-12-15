@@ -1,3 +1,19 @@
 ﻿@inherits LayoutComponentBase
 
-@Body
+<header class="topbar">
+    <div class="brand">F1 Tyre Degradation Calculator</div>
+    <nav>
+        <NavLink href="" Match="NavLinkMatch.All">Stint</NavLink>
+        <NavLink href="compare">Compare</NavLink>
+        <NavLink href="strategy">Strategy</NavLink>
+        <NavLink href="tracks">Track data</NavLink>
+    </nav>
+</header>
+
+<main>
+    @Body
+</main>
+
+<footer>
+    Tyre and track values are model estimates for simulation, not official Pirelli or FIA data.
+</footer>

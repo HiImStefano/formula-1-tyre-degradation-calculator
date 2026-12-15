@@ -124,3 +124,23 @@ public class StrategyTests
         Assert.All(rows, r => Assert.True(r.BaselineLoss >= -1e-9));
     }
 }
+
+public class TrackLookupTests
+{
+    private readonly TyreDatabase _db = TyreDatabase.LoadDefault();
+
+    [Theory]
+    [InlineData("britain", "britain")]
+    [InlineData("Silverstone", "britain")]
+    [InlineData("spa", "belgium")]
+    [InlineData("las vegas", "las-vegas")]
+    [InlineData("Abu Dhabi", "abu-dhabi")]
+    public void Tracks_can_be_found_by_id_or_name(string query, string expectedId)
+    {
+        Assert.True(_db.TryGetTrack(query, out var t));
+        Assert.Equal(expectedId, t.Id);
+    }
+
+    [Fact]
+    public void Unknown_track_is_not_found() => Assert.False(_db.TryGetTrack("nurburgring", out _));
+}

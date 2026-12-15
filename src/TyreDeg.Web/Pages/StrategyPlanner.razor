@@ -1,0 +1,122 @@
+@page "/strategy"
+@inherits StatePage
+
+<PageTitle>Strategy planner · F1 Tyre Degradation</PageTitle>
+
+<h1>Race strategy planner</h1>
+<RaceSetup />
+
+<section class="panel inline">
+    <label>Max stops
+        <select @bind="_maxStops" @bind:after="State.Notify">
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+        </select>
+    </label>
+    <label>Min stint laps <input type="number" min="1" max="30" @bind="_minStint" @bind:after="State.Notify" /></label>
+    <label>Pit window tolerance (s) <input type="number" min="0" step="0.5" @bind="_tolerance" @bind:after="State.Notify" /></label>
+</section>
+
+@if (_ranked.Count == 0)
+{
+    <p class="panel">No strategy fits these settings. Try a shorter minimum stint.</p>
+}
+else
+{
+    <section class="panel">
+        <h3>Ranked strategies</h3>
+        <p class="hint">Click a strategy to see its lap times. Bars show stints to scale over @State.Track.Laps laps.</p>
+        <table class="strategies">
+            <thead><tr><th>#</th><th>Stops</th><th>Race time</th><th>Gap</th><th class="wide">Stints</th><th>Pit laps (window)</th></tr></thead>
+            <tbody>
+                @for (var i = 0; i < _ranked.Count; i++)
+                {
+                    var r = _ranked[i];
+                    var index = i;
+                    <tr class="@(index == _selected ? "selected" : "")" @onclick="() => Select(index)">
+                        <td>@(i + 1)</td>
+                        <td>@r.Strategy.Stops</td>
+                        <td>@AppState.Race(r.TotalTime)</td>
+                        <td>@(r.GapToBest == 0 ? "–" : $"+{r.GapToBest:0.0}s")</td>
+                        <td class="wide">
+                            <div class="timeline">
+                                @foreach (var s in r.Strategy.Stints)
+                                {
+                                    <div style="flex:@s.Laps; background:@State.CompoundColor(s.Compound)" title="@s.Compound, @s.Laps laps">
+                                        @s.Compound · @s.Laps
+                                    </div>
+                                }
+                            </div>
+                        </td>
+                        <td>@string.Join(", ", r.PitWindows.Select(w => $"{w.OptimalLap} ({w.EarliestLap}–{w.LatestLap})"))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+
+    @if (_race is not null)
+    {
+        <LineChart Title="@($"Lap times: {_ranked[_selected].Strategy.Describe(State.Track)}")" YLabel="Lap time (s)"
+                   Series="_raceSeries" Markers="_pitMarkers" />
+    }
+
+    <section class="panel">
+        <h3>Temperature sensitivity</h3>
+        <p class="hint">What happens if the whole race runs hotter or cooler than set above. "Plan loses" is how much slower the best plan above would be than the best plan for that temperature.</p>
+        <table>
+            <thead><tr><th>Temperature</th><th>Best race time</th><th>Plan loses</th><th>Best strategy there</th></tr></thead>
+            <tbody>
+                @foreach (var row in _sensitivity)
+                {
+                    <tr class="@(row.TemperatureOffset == 0 ? "selected" : "")">
+                        <td>@(row.TemperatureOffset > 0 ? "+" : "")@row.TemperatureOffset °C</td>
+                        <td>@AppState.Race(row.Best.TotalTime)</td>
+                        <td>@(row.BaselineLoss < 0.05 ? "–" : $"{row.BaselineLoss:0.0}s")</td>
+                        <td>@row.Best.Strategy.Describe(State.Track)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+}
+
+@code {
+    private int _maxStops = 3;
+    private int _minStint = 5;
+    private double _tolerance = 2;
+    private int _selected;
+    private IReadOnlyList<RankedStrategy> _ranked = [];
+    private IReadOnlyList<SensitivityRow> _sensitivity = [];
+    private RaceResult? _race;
+    private List<LineChart.ChartSeries> _raceSeries = [];
+    private List<double> _pitMarkers = [];
+
+    protected override void Recalculate()
+    {
+        _minStint = Math.Clamp(_minStint, 1, 30);
+        _tolerance = Math.Max(0, _tolerance);
+        var options = new StrategyOptions { MaxStops = _maxStops, MinStintLaps = _minStint, Top = 12, PitWindowTolerance = _tolerance };
+        _ranked = new StrategyOptimizer(State.Db).Optimize(State.Track, State.Conditions, options);
+        _sensitivity = _ranked.Count == 0 ? [] : new SensitivityAnalyzer(State.Db).Analyze(State.Track, State.Conditions, options: options);
+        _selected = 0;
+        BuildRace();
+    }
+
+    private void Select(int index)
+    {
+        _selected = index;
+        BuildRace();
+    }
+
+    private void BuildRace()
+    {
+        if (_ranked.Count == 0) { _race = null; return; }
+        _race = new RaceSimulator(State.Db).Simulate(State.Track, _ranked[_selected].Strategy, State.Conditions);
+        _raceSeries = _race.Laps
+            .GroupBy(l => l.RaceLap - l.StintLap)
+            .Select(g => new LineChart.ChartSeries($"{g.First().Compound} from lap {g.Key + 1}", State.CompoundColor(g.First().Compound),
+                g.Select(l => ((double)l.RaceLap, l.LapTime)).ToList()))
+            .ToList();
+        _pitMarkers = _ranked[_selected].Strategy.PitLaps.Select(l => l + 0.5).ToList();
+    }
+}

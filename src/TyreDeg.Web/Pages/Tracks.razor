@@ -1,0 +1,91 @@
+@page "/tracks"
+@inject AppState State
+
+<PageTitle>Track data · F1 Tyre Degradation</PageTitle>
+
+<h1>Track data</h1>
+<p class="hint">
+    All values are estimates. Edit any cell and the other pages use the new value straight away.
+    Changes last until the page is reloaded. Ratings are 1–5, where 3 is an average circuit.
+</p>
+
+<div class="table-scroll">
+<table class="tracks">
+    <thead>
+        <tr>
+            <th>Rd</th><th>Grand Prix</th><th>Laps</th><th>Base lap s</th><th>Pit loss s</th>
+            <th>Abrasion</th><th>Lateral</th><th>Traction</th><th>Severity</th>
+            <th>Track °C start</th><th>Track °C end</th><th>Air °C start</th><th>Air °C end</th>
+            <th>Hard</th><th>Medium</th><th>Soft</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var t in State.Db.Tracks)
+        {
+            <tr class="@(t.Id == State.Track.Id ? "selected" : "")">
+                <td>@t.Round</td>
+                <td class="name">@t.Name<br /><small>@t.Circuit</small></td>
+                <td><input type="number" min="10" max="100" @bind="t.Laps" @bind:after="() => Changed(t)" /></td>
+                <td><input type="number" step="0.1" @bind="t.BaseLapTime" @bind:after="() => Changed(t)" /></td>
+                <td><input type="number" step="0.5" @bind="t.PitLoss" @bind:after="() => Changed(t)" /></td>
+                <td><input type="number" min="1" max="5" step="0.5" @bind="t.Abrasiveness" @bind:after="() => Changed(t)" /></td>
+                <td><input type="number" min="1" max="5" step="0.5" @bind="t.LateralLoad" @bind:after="() => Changed(t)" /></td>
+                <td><input type="number" min="1" max="5" step="0.5" @bind="t.TractionDemand" @bind:after="() => Changed(t)" /></td>
+                <td>@t.Severity.ToString("0.00")</td>
+                <td><input type="number" @bind="t.TrackTempStart" @bind:after="() => Changed(t, weather: true)" /></td>
+                <td><input type="number" @bind="t.TrackTempEnd" @bind:after="() => Changed(t, weather: true)" /></td>
+                <td><input type="number" @bind="t.AirTempStart" @bind:after="() => Changed(t, weather: true)" /></td>
+                <td><input type="number" @bind="t.AirTempEnd" @bind:after="() => Changed(t, weather: true)" /></td>
+                <td>@CompoundSelect(t, TyreRole.Hard)</td>
+                <td>@CompoundSelect(t, TyreRole.Medium)</td>
+                <td>@CompoundSelect(t, TyreRole.Soft)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+</div>
+
+<h2>Compounds</h2>
+<table>
+    <thead><tr><th>Compound</th><th>Pace vs C1 (s)</th><th>Life at severity 1.0 (laps)</th><th>Loss at cliff (s)</th><th>Window °C</th><th>Out-lap warm-up (s)</th></tr></thead>
+    <tbody>
+        @foreach (var c in State.Db.Compounds.OrderBy(c => c.Id))
+        {
+            <tr><td>@c.Id</td><td>@c.PaceOffset.ToString("0.00")</td><td>@c.BaseLife</td><td>@c.DegAtCliff.ToString("0.0")</td><td>@c.WindowMin–@c.WindowMax</td><td>@c.WarmupPenalty.ToString("0.00")</td></tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private void Changed(Track t, bool weather = false)
+    {
+        t.Laps = Math.Clamp(t.Laps, 10, 100);
+        t.PitLoss = Math.Max(0, t.PitLoss);
+        t.Abrasiveness = Math.Clamp(t.Abrasiveness, 1, 5);
+        t.LateralLoad = Math.Clamp(t.LateralLoad, 1, 5);
+        t.TractionDemand = Math.Clamp(t.TractionDemand, 1, 5);
+        if (weather && t.Id == State.Track.Id) State.ResetWeather();
+        else State.Notify();
+    }
+
+    private RenderFragment CompoundSelect(Track t, TyreRole role) => __builder =>
+    {
+        <select value="@t.CompoundFor(role)" @onchange="e => SetCompound(t, role, (string)e.Value!)">
+            @foreach (var c in State.Db.Compounds.OrderBy(c => c.Id))
+            {
+                <option value="@c.Id">@c.Id</option>
+            }
+        </select>
+    };
+
+    private void SetCompound(Track t, TyreRole role, string id)
+    {
+        switch (role)
+        {
+            case TyreRole.Hard: t.Hard = id; break;
+            case TyreRole.Medium: t.Medium = id; break;
+            case TyreRole.Soft: t.Soft = id; break;
+        }
+        State.Notify();
+    }
+}

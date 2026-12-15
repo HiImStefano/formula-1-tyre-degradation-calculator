@@ -1,0 +1,81 @@
+@page "/compare"
+@inherits StatePage
+
+<PageTitle>Compound comparison · F1 Tyre Degradation</PageTitle>
+
+<h1>Compound comparison</h1>
+<RaceSetup />
+
+<section class="panel inline">
+    <label>Start lap <input type="number" min="1" @bind="_startLap" @bind:after="State.Notify" /></label>
+    <label>Laps <input type="number" min="2" max="120" @bind="_laps" @bind:after="State.Notify" /></label>
+</section>
+
+<LineChart Title="Lap time per nominated compound (new tyres)" YLabel="Lap time (s)" Series="_series" YMaxClip="_clip" />
+
+<section class="cards">
+    @foreach (var row in _rows)
+    {
+        <div class="panel card" style="border-top: 4px solid @row.Color">
+            <h3>@row.Role · @row.Id</h3>
+            <p>First lap @AppState.Lap(row.First)</p>
+            <p>Cliff @(row.Cliff is null ? "not reached" : $"on stint lap {row.Cliff}")</p>
+            <p>Tyre state at start: @AppState.Thermal(row.Thermal)</p>
+        </div>
+    }
+</section>
+
+@if (_crossovers.Count > 0)
+{
+    <section class="panel">
+        <h3>Crossover laps</h3>
+        <ul>
+            @foreach (var c in _crossovers) { <li>@c</li> }
+        </ul>
+    </section>
+}
+
+@code {
+    private sealed record Row(string Id, TyreRole Role, string Color, double First, int? Cliff, ThermalState Thermal);
+
+    private int _startLap = 1;
+    private int _laps;
+    private string? _trackId;
+    private List<LineChart.ChartSeries> _series = [];
+    private List<Row> _rows = [];
+    private List<string> _crossovers = [];
+    private double? _clip;
+
+    protected override void Recalculate()
+    {
+        var track = State.Track;
+        if (_trackId != track.Id)
+        {
+            _trackId = track.Id;
+            _startLap = 1;
+            _laps = Math.Min(track.Laps, 45);
+        }
+        _startLap = Math.Max(1, _startLap);
+        _laps = Math.Clamp(_laps, 2, 120);
+
+        var sim = new StintSimulator();
+        var stints = Enum.GetValues<TyreRole>()
+            .Select(role => (Role: role, Id: track.CompoundFor(role)))
+            .Select(x => (x.Role, x.Id, Laps: sim.Simulate(track, State.Db.Compound(x.Id), State.Conditions, _startLap, _laps)))
+            .ToList();
+
+        _series = stints.Select(s => new LineChart.ChartSeries($"{s.Role} {s.Id}", AppState.RoleColor(s.Role),
+            s.Laps.Select(l => ((double)l.StintLap, l.LapTime)).ToList())).ToList();
+        _rows = stints.Select(s => new Row(s.Id, s.Role, AppState.RoleColor(s.Role), s.Laps[0].LapTime,
+            StintSimulator.CliffLap(s.Laps), s.Laps[0].Thermal)).ToList();
+
+        var uncliffed = stints.SelectMany(s => s.Laps.Where(l => l.Wear <= 1)).Select(l => l.LapTime).DefaultIfEmpty(0).Max();
+        _clip = uncliffed > 0 ? uncliffed + 3 : null;
+
+        _crossovers = [];
+        for (var a = 0; a < stints.Count; a++)
+            for (var b = a + 1; b < stints.Count; b++)
+                if (StintSimulator.CrossoverLap(stints[a].Laps, stints[b].Laps) is { } lap)
+                    _crossovers.Add($"{stints[a].Role} {stints[a].Id} and {stints[b].Role} {stints[b].Id} cross over on stint lap {lap}.");
+    }
+}

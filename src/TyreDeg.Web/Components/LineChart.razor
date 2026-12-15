@@ -1,0 +1,78 @@
+@* Simple dependency-free SVG line chart. *@
+
+<figure class="chart">
+    @if (Title is not null) { <figcaption>@Title</figcaption> }
+    <svg viewBox="0 0 @W @H" role="img" aria-label="@(Title ?? "chart")">
+        @if (_ok)
+        {
+            @foreach (var t in _yTicks)
+            {
+                <line class="grid" x1="@F(L)" x2="@F(W - R)" y1="@F(Y(t))" y2="@F(Y(t))" />
+                @Text("tick", L - 6, Y(t) + 4, "end", YFormat(t))
+            }
+            @foreach (var t in _xTicks)
+            {
+                @Text("tick", X(t), H - B + 16, "middle", t.ToString("0", CultureInfo.InvariantCulture))
+            }
+            @foreach (var m in Markers ?? [])
+            {
+                <line class="marker" x1="@F(X(m))" x2="@F(X(m))" y1="@F(T)" y2="@F(H - B)" />
+            }
+            <line class="axis" x1="@F(L)" x2="@F(W - R)" y1="@F(H - B)" y2="@F(H - B)" />
+            @Text("label", (L + W - R) / 2, H - 4, "middle", XLabel)
+            @Text("label", 0, 0, "middle", YLabel, $"translate(14 {F((T + H - B) / 2)}) rotate(-90)")
+
+            @foreach (var s in Series)
+            {
+                if (s.Points.Count == 0) continue;
+                <polyline fill="none" stroke="@s.Color" stroke-width="2.2" stroke-dasharray="@(s.Dashed ? "6 4" : null)"
+                          points="@string.Join(" ", Visible(s.Points).Select(p => $"{F(X(p.X))},{F(Y(p.Y))}"))" />
+            }
+        }
+    </svg>
+    <div class="legend">
+        @foreach (var s in Series)
+        {
+            <span><i style="background:@s.Color"></i>@s.Name</span>
+        }
+    </div>
+</figure>
+
+@code {
+    public sealed record ChartSeries(string Name, string Color, IReadOnlyList<(double X, double Y)> Points, bool Dashed = false);
+
+    [Parameter, EditorRequired] public IReadOnlyList<ChartSeries> Series { get; set; } = [];
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string XLabel { get; set; } = "Lap";
+    [Parameter] public string YLabel { get; set; } = "";
+    [Parameter] public Func<double, string> YFormat { get; set; } = v => v.ToString("0.0", CultureInfo.InvariantCulture);
+    [Parameter] public IReadOnlyList<double>? Markers { get; set; }
+    /// <summary>Clip the y axis at this value (e.g. to keep a cliff from squashing the rest of the chart).</summary>
+    [Parameter] public double? YMaxClip { get; set; }
+
+    private const double W = 820, H = 320, L = 64, R = 16, T = 12, B = 40;
+    private double _x0, _x1, _y0, _y1;
+    private bool _ok;
+    private List<double> _xTicks = [], _yTicks = [];
+
+    protected override void OnParametersSet()
+    {
+        var pts = Series.SelectMany(s => s.Points).ToList();
+        _ok = pts.Count > 0;
+        if (!_ok) return;
+        _x0 = pts.Min(p => p.X);
+        _x1 = pts.Max(p => p.X);
+        _y0 = pts.Min(p => p.Y);
+        _y1 = pts.Max(p => p.Y);
+        if (YMaxClip is { } clip && _y1 > clip) _y1 = Math.Max(clip, _y0 + 0.1);
+        if (_x1 - _x0 < 1e-9) _x1 = _x0 + 1;
+        var pad = Math.Max((_y1 - _y0) * 0.06, 0.05);
+        _y0 -= pad;
+        _y1 += pad;
+        _yTicks = Ticks(_y0, _y1, 6);
+        _xTicks = Ticks(_x0, _x1, 10).Where(t => Math.Abs(t - Math.Round(t)) < 1e-9).ToList();
+    }
+
+    private double X(double v) => L + (v - _x0) / (_x1 - _x0) * (W - L - R);
+    private double Y(double v) => H - B - (Math.Min(v, _y1) - _y0) / (_y1 - _y0) * (H - T - B);
+}

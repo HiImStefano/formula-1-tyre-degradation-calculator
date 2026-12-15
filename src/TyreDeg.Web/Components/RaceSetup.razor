@@ -1,0 +1,27 @@
+@inject AppState State
+
+<section class="panel setup">
+    <label>
+        Grand Prix
+        <select @bind="State.TrackId" @bind:after="State.Notify">
+            @foreach (var t in State.Db.Tracks)
+            {
+                <option value="@t.Id">R@(t.Round) · @t.Name</option>
+            }
+        </select>
+    </label>
+    <label>Track °C start <input type="number" step="1" @bind="State.TrackTempStart" @bind:after="State.Notify" /></label>
+    <label>Track °C finish <input type="number" step="1" @bind="State.TrackTempEnd" @bind:after="State.Notify" /></label>
+    <label>Air °C start <input type="number" step="1" @bind="State.AirTempStart" @bind:after="State.Notify" /></label>
+    <label>Air °C finish <input type="number" step="1" @bind="State.AirTempEnd" @bind:after="State.Notify" /></label>
+    <label>Fuel kg <input type="number" step="1" min="0" @bind="State.FuelKg" @bind:after="State.Notify" /></label>
+    <button class="secondary" @onclick="State.ResetWeather">Reset weather</button>
+    <div class="facts">
+        @State.Track.Circuit · @State.Track.Laps laps · pit loss @State.Track.PitLoss.ToString("0")s ·
+        severity @State.Track.Severity.ToString("0.00") ·
+        <span class="tyre" style="--c:@AppState.RoleColor(TyreRole.Hard)">H @State.Track.Hard</span>
+        <span class="tyre" style="--c:@AppState.RoleColor(TyreRole.Medium)">M @State.Track.Medium</span>
+        <span class="tyre" style="--c:@AppState.RoleColor(TyreRole.Soft)">S @State.Track.Soft</span>
+        @if (State.Track.NightRace) { <span> · night race</span> }
+    </div>
+</section>

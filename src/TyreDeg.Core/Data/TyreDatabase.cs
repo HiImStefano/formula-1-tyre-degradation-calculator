@@ -36,10 +36,15 @@ public sealed class TyreDatabase
         Tracks.FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase))
         ?? throw new KeyNotFoundException($"Unknown track '{id}'.");
 
-    public bool TryGetTrack(string id, out Track track)
+    /// <summary>Finds a track by id, or else by circuit, Grand Prix or country name (e.g. "silverstone", "Spa").</summary>
+    public bool TryGetTrack(string query, out Track track)
     {
-        track = Tracks.FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase))!;
-        return track is not null;
+        static string Norm(string s) => new(s.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+        var q = Norm(query);
+        track = Tracks.FirstOrDefault(t => Norm(t.Id) == q)
+            ?? Tracks.FirstOrDefault(t => Norm(t.Circuit).Contains(q) || Norm(t.Name).Contains(q))
+            ?? Tracks.FirstOrDefault(t => Norm(t.Country) == q)!;
+        return q.Length > 0 && track is not null;
     }
 
     /// <summary>Loads the data embedded in this assembly. Each call returns independent copies.</summary>
